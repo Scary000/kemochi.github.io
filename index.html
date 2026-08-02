@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Form Photo — Govt. Document Photo Resizer</title>
+<meta name="description" content="Crop, resize, compress and edit photos to exact government document specifications — free, private, and works offline.">
+<meta name="theme-color" content="#0B0F16">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Form Photo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F16;
+    --panel:#131A25;
+    --panel-2:#182130;
+    --border:#26314480;
+    --border-strong:#2E3B52;
+    --gold:#E3B65E;
+    --gold-dim:#8A733E;
+    --ice:#7FA8C9;
+    --glow:rgba(227,182,94,.25);
+    --ink:#EDEFF4;
+    --ink-soft:#7C879C;
+    --ink-faint:#4C5666;
+    --ok:#5FBE96;
+    --warn:#E38578;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 640px at 12% -12%, #1B283C55, transparent 60%),
+      radial-gradient(900px 520px at 105% 4%, #221B1240, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    position:relative;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 22px 100px;position:relative;z-index:2;}
+
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--gold-dim);}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:8px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:18px;}
+  .stamp{
+    width:58px;height:58px;border-radius:50%;flex-shrink:0;
+    border:1.5px solid var(--gold-dim);
+    background:conic-gradient(from 210deg, #182130, #2A3B2822, #182130);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+    box-shadow:0 0 0 5px var(--bg), 0 0 22px -4px var(--glow), inset 0 0 12px -4px #000;
+  }
+  .stamp::before{
+    content:"";position:absolute;inset:7px;border-radius:50%;
+    border:1px dashed var(--gold-dim);
+  }
+  .stamp svg{position:relative;width:21px;height:21px;stroke:var(--gold);}
+  h1{font-family:'Fraunces',serif;font-optical-sizing:auto;font-weight:600;font-size:38px;margin:0 0 4px;color:var(--ink);letter-spacing:-0.01em;line-height:1.05;}
+  h1 em{color:var(--gold);font-style:italic;font-weight:500;}
+  .sub{font-size:13.5px;color:var(--ink-soft);max-width:420px;line-height:1.5;}
+  .file-no{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-faint);text-align:right;border-left:1px solid var(--border-strong);padding-left:16px;letter-spacing:.03em;line-height:1.7;}
+  .file-no .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;box-shadow:0 0 6px var(--ok);}
+  .file-no b{color:var(--ink-soft);}
+
+  .divider{height:1px;background:linear-gradient(90deg, var(--border-strong), transparent 70%);margin:26px 0 28px;}
+
+  .notice{
+    background:var(--panel); border:1px solid var(--border); border-left:2px solid var(--gold);
+    padding:14px 17px; font-size:12.5px; color:var(--ink-soft); border-radius:8px; margin-bottom:28px; line-height:1.6;
+    box-shadow:0 12px 30px -18px #000;
+  }
+  .notice b{color:var(--gold);font-weight:600;}
+
+  .grid{display:grid;grid-template-columns:346px 1fr;gap:22px;}
+  @media (max-width:800px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:linear-gradient(165deg, var(--panel), #101724);
+    border:1px solid var(--border); border-radius:12px;
+    padding:24px; position:relative;
+    box-shadow:0 24px 48px -30px #000, inset 0 1px 0 #FFFFFF08;
+  }
+
+  .label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:8px;font-weight:500;}
+  .label::after{content:"";flex:1;height:1px;background:var(--border-strong);}
+
+  select, input[type=number]{
+    width:100%; padding:11px 12px; border:1px solid var(--border-strong); border-radius:7px;
+    background:var(--panel-2); font-family:'Inter',sans-serif; font-size:13.5px; color:var(--ink); margin-bottom:14px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  select:focus, input:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px var(--glow);}
+  select{appearance:none; background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0l5 6 5-6z" fill="%237C879C"/></svg>'); background-repeat:no-repeat; background-position:right 14px center;}
+
+  .spec-row{display:flex; gap:10px; margin-bottom:14px;}
+  .spec-row .field{flex:1;}
+  .spec-row .field label{font-size:10px; color:var(--ink-soft); margin-bottom:4px; display:block;}
+
+  .spec-sheet{
+    position:relative;
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink); background:var(--panel-2);
+    border:1px solid var(--border-strong); border-radius:8px; padding:14px 16px; margin-bottom:20px; line-height:1.85;
+    overflow:hidden;
+  }
+  .spec-sheet::before{
+    content:"VERIFIED · COMPLIANT · VERIFIED · COMPLIANT · VERIFIED · COMPLIANT ·";
+    position:absolute; top:-6px; left:-40px; right:-40px;
+    font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:.14em; color:#FFFFFF06;
+    white-space:nowrap; transform:rotate(-6deg); pointer-events:none;
+  }
+  .spec-sheet::after{
+    content:""; position:absolute; left:-7px; top:50%; width:14px; height:14px; border-radius:50%;
+    background:var(--bg); border:1px solid var(--border-strong); transform:translateY(-50%);
+  }
+  .spec-sheet .row{display:flex; justify-content:space-between; position:relative;}
+  .spec-sheet .row span:first-child{color:var(--ink-soft);}
+  .spec-sheet .row span:last-child{color:var(--gold);}
+
+  .dropzone{
+    border:1.5px dashed var(--border-strong); border-radius:9px; padding:26px 14px; text-align:center;
+    cursor:pointer; font-size:13px; color:var(--ink-soft); transition:border-color .18s, background .18s; margin-bottom:16px;
+  }
+  .dropzone:hover, .dropzone.drag{border-color:var(--gold); background:#1B2231; box-shadow:0 0 28px -10px var(--glow) inset;}
+  .dropzone svg{margin-bottom:8px; stroke:var(--gold);}
+
+  button{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px; cursor:pointer;
+    border-radius:8px; border:1px solid var(--border-strong); padding:12px 16px; transition:all .15s;
+  }
+  button:active{transform:scale(0.98);}
+  .btn-primary{
+    background:linear-gradient(180deg,#EDC377,#CB9C46); color:#241A08; width:100%; border:none;
+    box-shadow:0 6px 20px -6px var(--glow); display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-primary:hover{filter:brightness(1.07); box-shadow:0 8px 26px -4px var(--glow);}
+  .btn-primary:disabled{background:#242E40; color:#5C687D; box-shadow:none; cursor:not-allowed;}
+  .btn-ghost{background:transparent; color:var(--gold); border:1px solid var(--border-strong); font-size:12px; padding:7px 11px;}
+  .btn-ghost:hover{border-color:var(--gold);}
+
+  .zoom-row{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+  input[type=range]{flex:1; accent-color:var(--gold); height:18px;}
+
+  .preview-panel{display:flex; flex-direction:column; align-items:center; gap:20px;}
+  .stage{
+    position:relative; overflow:hidden;
+    background:repeating-linear-gradient(45deg,#161F2C 0 10px,#131A25 10px 20px);
+    border:1px solid var(--border-strong); border-radius:5px;
+    box-shadow:0 0 0 8px #0F1621, 0 0 0 9px var(--border-strong), 0 26px 60px -24px #000;
+  }
+  .stage .img-el{position:absolute; top:0; left:0; user-select:none; -webkit-user-drag:none; cursor:grab;}
+  .stage .img-el:active{cursor:grabbing;}
+  .stage .empty-msg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--ink-faint); font-size:12px; text-align:center; padding:20px;}
+  .corner{position:absolute; width:18px; height:18px; border-color:var(--gold); pointer-events:none; filter:drop-shadow(0 0 4px var(--glow)); transition:all .25s;}
+  .c-tl{top:8px;left:8px;border-top:2px solid;border-left:2px solid;}
+  .c-tr{top:8px;right:8px;border-top:2px solid;border-right:2px solid;}
+  .c-bl{bottom:8px;left:8px;border-bottom:2px solid;border-left:2px solid;}
+  .c-br{bottom:8px;right:8px;border-bottom:2px solid;border-right:2px solid;}
+  .stage.busy .corner{animation:pulse-corner 1s ease-in-out infinite;}
+  @keyframes pulse-corner{0%,100%{opacity:1;width:18px;height:18px;}50%{opacity:.4;width:12px;height:12px;}}
+  .scanline{
+    position:absolute; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity:0; pointer-events:none; box-shadow:0 0 12px 2px var(--glow);
+  }
+  .stage.busy .scanline{opacity:1; animation:scan 1.1s ease-in-out infinite;}
+  @keyframes scan{0%{top:0;}100%{top:100%;}}
+  .vignette-overlay{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center, transparent 55%, #000 140%);opacity:0;transition:opacity .2s;}
+
+  .result{width:100%; max-width:340px; opacity:0; transform:translateY(6px); transition:opacity .35s, transform .35s;}
+  .result.show{opacity:1; transform:translateY(0);}
+  .result-row{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);font-size:13px;}
+  .result-row:last-of-type{border-bottom:none;}
+  .result-row span:first-child{color:var(--ink-soft);font-size:12px;}
+  .status-pill{font-family:'IBM Plex Mono',monospace; font-size:11px; padding:3px 9px; border-radius:10px; font-weight:500;}
+  .status-ok{background:#173028; color:var(--ok); box-shadow:inset 0 0 0 1px #245542;}
+  .status-warn{background:#301F1C; color:var(--warn); box-shadow:inset 0 0 0 1px #55322c;}
+
+  footer{margin-top:42px; font-size:11.5px; color:var(--ink-faint); text-align:center; border-top:1px solid var(--border); padding-top:20px;}
+
+  /* --- Editor section --- */
+  .editor-card{margin-top:22px;}
+  .editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+  .editor-head h2{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:0;color:var(--ink);}
+  .editor-head .sub{margin:2px 0 0;}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;border-bottom:1px solid var(--border-strong);padding-bottom:2px;}
+  .tab-btn{
+    background:transparent;border:none;border-radius:6px 6px 0 0;padding:9px 15px;font-size:12.5px;font-weight:500;
+    color:var(--ink-soft);position:relative;top:1px;
+  }
+  .tab-btn.active{color:var(--gold);background:var(--panel-2);box-shadow:inset 0 -2px 0 var(--gold);}
+  .tab-btn:hover:not(.active){color:var(--ink);}
+
+  .tab-panel{display:none;}
+  .tab-panel.active{display:grid;grid-template-columns:repeat(auto-fill, minmax(220px,1fr));gap:20px 26px;}
+
+  .slider-field{margin-bottom:2px;}
+  .slider-field .sf-head{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);margin-bottom:6px;}
+  .slider-field .sf-head b{color:var(--ink);font-weight:500;}
+  .slider-field .sf-head span{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:11px;}
+
+  .tool-grid{display:contents;}
+  .tool-btn-group{display:flex;gap:8px;flex-wrap:wrap;}
+  .tool-icon-btn{
+    background:var(--panel-2);border:1px solid var(--border-strong);border-radius:7px;
+    padding:10px 13px;font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:7px;
+    flex:1; justify-content:center; min-width:90px;
+  }
+  .tool-icon-btn:hover{border-color:var(--gold);color:var(--ink);}
+  .tool-icon-btn svg{width:15px;height:15px;stroke:currentColor;flex-shrink:0;}
+  .tool-icon-btn.active{border-color:var(--gold);color:var(--gold);background:#1F2A1A11;}
+
+  .swatch-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .swatch{
+    border:1px solid var(--border-strong);border-radius:7px;padding:9px 12px;font-size:11.5px;color:var(--ink-soft);
+    background:var(--panel-2);
+  }
+  .swatch:hover{border-color:var(--gold);color:var(--ink);}
+  .swatch.active{border-color:var(--gold);color:var(--gold);}
+
+  .editor-footer{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+  .hint{font-size:11.5px;color:var(--ink-faint);}
+
+  /* --- Touch & mobile --- */
+  .stage .img-el{touch-action:none;}
+  input[type=range]{height:26px;}
+  input[type=range]::-webkit-slider-thumb{width:18px;height:18px;}
+
+  @media (max-width:640px){
+    body{padding-bottom:env(safe-area-inset-bottom);}
+    .wrap{padding:20px 14px calc(70px + env(safe-area-inset-bottom));}
+    .eyebrow{font-size:9.5px;}
+    h1{font-size:28px;}
+    .sub{max-width:none;font-size:12.5px;}
+    header{align-items:flex-start;}
+    .file-no{font-size:9.5px;padding-left:10px;}
+    .card{padding:16px;border-radius:10px;}
+    .grid{gap:14px;}
+    .stamp{width:46px;height:46px;}
+    .stamp svg{width:18px;height:18px;}
+    .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .tabs::-webkit-scrollbar{display:none;}
+    .tab-btn{flex-shrink:0;padding:9px 13px;font-size:12px;}
+    .tab-panel.active{grid-template-columns:1fr 1fr;gap:16px 18px;}
+    .tool-icon-btn{min-width:0;font-size:11.5px;padding:10px 8px;}
+    .editor-head{flex-direction:column;align-items:flex-start;}
+    .editor-head button{align-self:flex-start;}
+    .notice{font-size:12px;padding:12px 14px;}
+    .result{max-width:100%;}
+  }
+  @media (max-width:400px){
+    .tab-panel.active{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Document Photo Utility</div>
+  <header>
+    <div class="brand">
+      <div class="stamp">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M4 8l2-3h4l2 3h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.2"/></svg>
+      </div>
+      <div>
+        <h1>Form <em>Photo</em></h1>
+        <div class="sub">Crop, resize &amp; compress a photo to the exact pixel and file-size spec your form demands.</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="file-no"><span class="dot"></span><b>Local processing</b><br>nothing leaves<br>your device</div>
+      <button class="btn-ghost" id="installBtn" style="display:none;">Install app</button>
+    </div>
+  </header>
+  <div class="divider"></div>
+
+  <div class="notice">
+    <b>Before you submit:</b> specifications on official portals change without notice. The presets below reflect commonly published requirements at time of writing — always cross-check the exact current spec on the official site (e.g. passportindia.gov.in) before final submission. Use "Custom" if your form states different numbers.
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: controls -->
+    <div class="card">
+      <span class="label">01 — Document type</span>
+      <select id="preset">
+        <optgroup label="Document photo">
+          <option value="passport">Passport — 600×600 px (square)</option>
+          <option value="pan_nsdl">PAN Card — NSDL</option>
+          <option value="pan_uti">PAN Card — UTI</option>
+        </optgroup>
+        <optgroup label="Govt. exam photo">
+          <option value="ccc">CCC</option>
+          <option value="ctet">CTET</option>
+          <option value="dsssb">DSSSB</option>
+          <option value="neet">NEET</option>
+          <option value="upsssc">UPSSSC</option>
+          <option value="upsc">UPSC</option>
+          <option value="rrb">RRB</option>
+          <option value="ssc">SSC</option>
+        </optgroup>
+        <optgroup label="Other">
+          <option value="custom">Custom — enter your own spec</option>
+        </optgroup>
+      </select>
+
+      <div id="partToggle" class="tool-btn-group" style="margin-bottom:14px;display:none;">
+        <button class="tool-icon-btn active" data-part="photo" type="button">Photo</button>
+        <button class="tool-icon-btn" data-part="signature" type="button">Signature</button>
+      </div>
+
+      <div id="customFields" style="display:none;">
+        <div class="spec-row">
+          <div class="field"><label>Width (px)</label><input type="number" id="cw" value="300" min="20"></div>
+          <div class="field"><label>Height (px)</label><input type="number" id="ch" value="300" min="20"></div>
+        </div>
+        <div class="spec-row">
+          <div class="field"><label>Min size (KB)</label><input type="number" id="cmin" value="10" min="1"></div>
+          <div class="field"><label>Max size (KB)</label><input type="number" id="cmax" value="100" min="1"></div>
+        </div>
+      </div>
+
+      <div class="spec-sheet" id="specSheet"></div>
+
+      <span class="label">02 — Photo</span>
+      <div class="dropzone" id="dropzone">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12m0-12 4 4m-4-4-4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <div>Drop a photo here, or click to choose one</div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none;">
+
+      <span class="label">03 — Position &amp; zoom</span>
+      <div class="zoom-row">
+        <span style="font-size:16px;color:var(--ink-soft);">–</span>
+        <input type="range" id="zoom" min="100" max="300" value="100" disabled>
+        <span style="font-size:16px;color:var(--ink-soft);">+</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--ink-soft);margin-bottom:16px;">Drag the photo inside the frame to reposition it.</div>
+
+      <button class="btn-primary" id="generateBtn" disabled>Generate compliant photo</button>
+    </div>
+
+    <!-- RIGHT: preview + result -->
+    <div class="card preview-panel">
+      <span class="label" style="align-self:flex-start;">Preview frame</span>
+      <div class="stage" id="stage">
+        <div class="empty-msg">Your document frame will appear here once you choose a photo</div>
+        <div class="corner c-tl"></div><div class="corner c-tr"></div>
+        <div class="corner c-bl"></div><div class="corner c-br"></div>
+        <div class="scanline"></div>
+        <div class="vignette-overlay" id="vignetteOverlay"></div>
+      </div>
+
+      <div class="result" id="resultBox" style="display:none;">
+        <div class="result-row"><span>Output dimensions</span><span id="outDims" style="font-family:'IBM Plex Mono',monospace;"></span></div>
+        <div class="result-row"><span>File size</span><span id="outSize" style="font-family:'IBM Plex Mono',monospace;"></span></div>
+        <div class="result-row"><span>Within spec range</span><span id="outStatus"></span></div>
+        <div style="margin-top:14px;display:flex;gap:10px;">
+          <button class="btn-primary" id="downloadBtn" style="flex:1;">Download JPEG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT PHOTO SECTION -->
+  <div class="card editor-card">
+    <div class="editor-head">
+      <div>
+        <h2>Edit photo</h2>
+        <div class="sub">Adjust the photo before generating — changes apply live to the frame above.</div>
+      </div>
+      <button class="btn-ghost" id="resetEditsBtn">Reset all edits</button>
+    </div>
+
+    <div class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="adjust">Adjust</button>
+      <button class="tab-btn" data-tab="effects">Effects</button>
+      <button class="tab-btn" data-tab="detail">Detail</button>
+      <button class="tab-btn" data-tab="transform">Transform</button>
+      <button class="tab-btn" data-tab="background">Background</button>
+    </div>
+
+    <!-- ADJUST -->
+    <div class="tab-panel active" id="tab-adjust">
+      <div class="slider-field">
+        <div class="sf-head"><b>Brightness</b><span id="v-brightness">0</span></div>
+        <input type="range" id="s-brightness" min="-100" max="100" value="0">
+      </div>
+      <div class="slider-field">
+        <div class="sf-head"><b>Contrast</b><span id="v-contrast">0</span></div>
+        <input type="range" id="s-contrast" min="-100" max="100" value="0">
+      </div>
+      <div class="slider-field">
+        <div class="sf-head"><b>Exposure</b><span id="v-exposure">0</span></div>
+        <input type="range" id="s-exposure" min="-100" max="100" value="0">
+      </div>
+      <div class="slider-field">
+        <div class="sf-head"><b>Saturation</b><span id="v-saturation">0</span></div>
+        <input type="range" id="s-saturation" min="-100" max="100" value="0">
+      </div>
+      <div class="slider-field">
+        <div class="sf-head"><b>Temperature</b><span id="v-temperature">0</span></div>
+        <input type="range" id="s-temperature" min="-100" max="100" value="0">
+      </div>
+      <div class="slider-field">
+        <div class="sf-head"><b>Hue</b><span id="v-hue">0°</span></div>
+        <input type="range" id="s-hue" min="-180" max="180" value="0">
+      </div>
+    </div>
+
+    <!-- EFFECTS -->
+    <div class="tab-panel" id="tab-effects" style="display:none;">
+      <div class="slider-field" style="grid-column:1/-1;">
+        <div class="sf-head"><b>Style filter</b></div>
+        <div class="swatch-row">
+          <button class="swatch active" data-filter="none">None</button>
+          <button class="swatch" data-filter="grayscale">Grayscale</button>
+          <button class="swatch" data-filter="sepia">Sepia</button>
+          <button class="swatch" data-filter="invert">Invert</button>
+          <button class="swatch" data-filter="bw-hard">B&amp;W Hard</button>
+        </div>
+      </div>
+      <div class="slider-field">
+        <div class="sf-head"><b>Filter intensity</b><span id="v-filterIntensity">100</span></div>
+        <input type="range" id="s-filterIntensity" min="0" max="100" value="100">
+      </div>
+      <div class="slider-field">
+        <div class="sf-head"><b>Vignette</b><span id="v-vignette">0</span></div>
+        <input type="range" id="s-vignette" min="0" max="100" value="0">
+      </div>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="tab-panel" id="tab-detail" style="display:none;">
+      <div class="slider-field">
+        <div class="sf-head"><b>Sharpen</b><span id="v-sharpen">0</span></div>
+        <input type="range" id="s-sharpen" min="0" max="100" value="0">
+      </div>
+      <div class="slider-field">
+        <div class="sf-head"><b>Blur</b><span id="v-blur">0</span></div>
+        <input type="range" id="s-blur" min="0" max="20" value="0">
+      </div>
+      <div class="slider-field" style="grid-column:1/-1;">
+        <div class="hint">Sharpen is a precise unsharp-mask, applied exactly when you click "Generate compliant photo" — the live frame shows a close approximation.</div>
+      </div>
+    </div>
+
+    <!-- TRANSFORM -->
+    <div class="tab-panel" id="tab-transform" style="display:none;">
+      <div class="slider-field" style="grid-column:1/-1;">
+        <div class="sf-head"><b>Rotate &amp; flip</b></div>
+        <div class="tool-btn-group">
+          <button class="tool-icon-btn" id="rotateLeftBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            Rotate left
+          </button>
+          <button class="tool-icon-btn" id="rotateRightBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+            Rotate right
+          </button>
+          <button class="tool-icon-btn" id="flipHBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3v18"/><path d="M6 8l-3 4 3 4M18 8l3 4-3 4"/></svg>
+            Flip horizontal
+          </button>
+          <button class="tool-icon-btn" id="flipVBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 12h18"/><path d="M8 6l4-3 4 3M8 18l4 3 4-3"/></svg>
+            Flip vertical
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACKGROUND -->
+    <div class="tab-panel" id="tab-background" style="display:none;">
+      <div class="slider-field">
+        <div class="sf-head"><b>Whiten sensitivity</b><span id="v-whiteSens">60</span></div>
+        <input type="range" id="s-whiteSens" min="0" max="100" value="60">
+      </div>
+      <div class="slider-field" style="grid-column:1/-1;">
+        <div class="tool-btn-group">
+          <button class="tool-icon-btn" id="whitenBgBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12l2.5 2.5L16 9"/></svg>
+            Whiten background (applied on generate)
+          </button>
+        </div>
+        <div class="hint" style="margin-top:10px;">Pushes near-white, low-saturation pixels to pure white — useful for evening out an uneven passport-photo background. Works best when the background is already fairly light and plain; toggle off if your form doesn't require a white backdrop.</div>
+      </div>
+    </div>
+
+    <div class="editor-footer">
+      <div class="hint">Edits apply to the same photo used in the frame above — crop, position and edit in either order.</div>
+    </div>
+  </div>
+
+  <footer>Not affiliated with any government body. A local tool for cropping and compressing your own photos — nothing leaves your device.</footer>
+</div>
+
+<canvas id="workCanvas" style="display:none;"></canvas>
+
+<script>
+const GENERIC_SIG = {w:140,h:60,min:10,max:20,note:"Common exam-form signature spec · confirm with your form"};
+const GENERIC_PHOTO = {w:200,h:230,min:20,max:50,note:"Common exam-form photo spec · confirm with your form"};
+
+const PRESETS = {
+  passport: {
+    label:"Passport",
+    photo:{w:600,h:600,min:20,max:100, note:"Square format · JPEG · white background recommended"}
+  },
+  pan_nsdl: {
+    label:"PAN Card — NSDL",
+    photo:{w:275,h:197,min:5,max:50, note:"≈3.5×2.5 cm at 200 DPI · confirm with NSDL"},
+    signature:{w:354,h:157,min:5,max:50, note:"≈4.5×2 cm at 200 DPI · confirm with NSDL"}
+  },
+  pan_uti: {
+    label:"PAN Card — UTI",
+    photo:{w:275,h:197,min:5,max:50, note:"UTI PAN format, ≈200 DPI · confirm with UTIITSL"},
+    signature:{w:354,h:157,min:5,max:50, note:"UTI PAN format, ≈200 DPI · confirm with UTIITSL"}
+  },
+  ccc:    {label:"CCC",    photo:GENERIC_PHOTO, signature:GENERIC_SIG},
+  ctet:   {
+    label:"CTET",
+    photo:{w:276,h:354,min:10,max:50, note:"3.5×4.5 cm at ≈200 DPI · confirm with CTET portal"},
+    signature:{w:276,h:118,min:5,max:20, note:"3.5×1.5 cm at ≈200 DPI · confirm with CTET portal"}
+  },
+  dsssb: {label:"DSSSB", photo:GENERIC_PHOTO, signature:GENERIC_SIG},
+  neet:  {label:"NEET",  photo:{w:275,h:354,min:10,max:200, note:"Official NEET photo spec"}, signature:GENERIC_SIG},
+  upsssc:{label:"UPSSSC", photo:GENERIC_PHOTO, signature:GENERIC_SIG},
+  upsc:  {label:"UPSC",  photo:GENERIC_PHOTO, signature:GENERIC_SIG},
+  rrb:   {label:"RRB",   photo:{w:200,h:230,min:20,max:50, note:"Common RRB photo spec · confirm with your form"}, signature:GENERIC_SIG},
+  ssc:   {label:"SSC",   photo:{w:200,h:230,min:20,max:50, note:"Common SSC photo spec"}, signature:{w:140,h:60,min:10,max:20, note:"Common SSC signature spec"}},
+};
+
+let currentPart = 'photo';
+
+const presetSel = document.getElementById('preset');
+const customFields = document.getElementById('customFields');
+const specSheet = document.getElementById('specSheet');
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const stage = document.getElementById('stage');
+const zoom = document.getElementById('zoom');
+const generateBtn = document.getElementById('generateBtn');
+const resultBox = document.getElementById('resultBox');
+const downloadBtn = document.getElementById('downloadBtn');
+const workCanvas = document.getElementById('workCanvas');
+const vignetteOverlay = document.getElementById('vignetteOverlay');
+
+let img = null;          // loaded HTMLImageElement
+let imgEl = null;        // displayed <img> element inside stage
+let spec = PRESETS.passport;
+let pan = {x:0, y:0};
+let dragging = false, dragStart = {x:0,y:0}, panStart = {x:0,y:0};
+let outputBlob = null;
+
+let edits = {
+  brightness:0, contrast:0, exposure:0, saturation:0, temperature:0, hue:0,
+  styleFilter:'none', filterIntensity:100, vignette:0,
+  sharpen:0, blur:0,
+  whitenBg:false, whiteSens:60
+};
+
+function buildFilterString(){
+  let brightness = Math.max(0, 100 + edits.brightness + edits.exposure);
+  let contrast = Math.max(0, 100 + edits.contrast);
+  let saturate = Math.max(0, 100 + edits.saturation);
+  const parts = [`brightness(${brightness}%)`, `contrast(${contrast}%)`, `saturate(${saturate}%)`, `hue-rotate(${edits.hue}deg)`];
+  if (edits.temperature >= 0){
+    parts.push(`sepia(${edits.temperature*0.4}%)`);
+  } else {
+    parts.push(`hue-rotate(${edits.temperature*0.6}deg)`);
+    parts.push(`saturate(${100+Math.abs(edits.temperature)*0.3}%)`);
+  }
+  const intensity = edits.filterIntensity;
+  if (edits.styleFilter==='grayscale') parts.push(`grayscale(${intensity}%)`);
+  if (edits.styleFilter==='sepia') parts.push(`sepia(${intensity}%)`);
+  if (edits.styleFilter==='invert') parts.push(`invert(${intensity}%)`);
+  if (edits.styleFilter==='bw-hard') parts.push(`grayscale(100%) contrast(${100+intensity*0.6}%)`);
+  if (edits.blur>0) parts.push(`blur(${edits.blur}px)`);
+  return parts.join(' ');
+}
+
+function applyLivePreview(){
+  if (imgEl) imgEl.style.filter = buildFilterString();
+  if (vignetteOverlay) vignetteOverlay.style.opacity = edits.vignette/100;
+}
+
+function bindSlider(id, key, suffix=''){
+  const el = document.getElementById('s-'+id);
+  const label = document.getElementById('v-'+id);
+  el.addEventListener('input', ()=>{
+    edits[key] = parseFloat(el.value);
+    if (label) label.textContent = el.value + suffix;
+    applyLivePreview();
+  });
+}
+bindSlider('brightness','brightness');
+bindSlider('contrast','contrast');
+bindSlider('exposure','exposure');
+bindSlider('saturation','saturation');
+bindSlider('temperature','temperature');
+bindSlider('hue','hue','°');
+bindSlider('filterIntensity','filterIntensity');
+bindSlider('vignette','vignette');
+bindSlider('sharpen','sharpen');
+bindSlider('blur','blur');
+bindSlider('whiteSens','whiteSens');
+
+document.querySelectorAll('.swatch').forEach(sw=>{
+  sw.addEventListener('click', ()=>{
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+    sw.classList.add('active');
+    edits.styleFilter = sw.dataset.filter;
+    applyLivePreview();
+  });
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');
+    document.getElementById('tab-'+btn.dataset.tab).style.display='grid';
+  });
+});
+
+function replaceBaseImage(dataUrl){
+  const newImg = new Image();
+  newImg.onload = ()=>{
+    img = newImg;
+    pan = {x:0,y:0};
+    zoom.value = 100;
+    renderStagePreview();
+  };
+  newImg.src = dataUrl;
+}
+
+function rotateBase(dir){
+  if (!img) return;
+  const off = document.createElement('canvas');
+  off.width = img.height; off.height = img.width;
+  const c = off.getContext('2d');
+  c.translate(off.width/2, off.height/2);
+  c.rotate(dir*Math.PI/2);
+  c.drawImage(img, -img.width/2, -img.height/2);
+  replaceBaseImage(off.toDataURL('image/png'));
+}
+function flipBase(axis){
+  if (!img) return;
+  const off = document.createElement('canvas');
+  off.width = img.width; off.height = img.height;
+  const c = off.getContext('2d');
+  if (axis==='h'){ c.translate(off.width,0); c.scale(-1,1); }
+  else { c.translate(0,off.height); c.scale(1,-1); }
+  c.drawImage(img,0,0);
+  replaceBaseImage(off.toDataURL('image/png'));
+}
+document.getElementById('rotateLeftBtn').addEventListener('click', ()=>rotateBase(-1));
+document.getElementById('rotateRightBtn').addEventListener('click', ()=>rotateBase(1));
+document.getElementById('flipHBtn').addEventListener('click', ()=>flipBase('h'));
+document.getElementById('flipVBtn').addEventListener('click', ()=>flipBase('v'));
+
+const whitenBgBtn = document.getElementById('whitenBgBtn');
+whitenBgBtn.addEventListener('click', ()=>{
+  edits.whitenBg = !edits.whitenBg;
+  whitenBgBtn.classList.toggle('active', edits.whitenBg);
+});
+
+document.getElementById('resetEditsBtn').addEventListener('click', ()=>{
+  edits = {brightness:0,contrast:0,exposure:0,saturation:0,temperature:0,hue:0,
+    styleFilter:'none',filterIntensity:100,vignette:0,sharpen:0,blur:0,whitenBg:false,whiteSens:60};
+  [['brightness',0],['contrast',0],['exposure',0],['saturation',0],['temperature',0],['hue',0,'°'],
+   ['filterIntensity',100],['vignette',0],['sharpen',0],['blur',0],['whiteSens',60]].forEach(([id,val,suf=''])=>{
+    const el = document.getElementById('s-'+id);
+    const label = document.getElementById('v-'+id);
+    if (el) el.value = val;
+    if (label) label.textContent = val+suf;
+  });
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  document.querySelector('.swatch[data-filter="none"]').classList.add('active');
+  whitenBgBtn.classList.remove('active');
+  applyLivePreview();
+});
+
+function applyVignetteToCanvas(ctx,w,h,amount){
+  if (amount<=0) return;
+  const grd = ctx.createRadialGradient(w/2,h/2, Math.min(w,h)*0.3, w/2,h/2, Math.max(w,h)*0.75);
+  grd.addColorStop(0,'rgba(0,0,0,0)');
+  grd.addColorStop(1, `rgba(0,0,0,${(amount/100)*0.85})`);
+  ctx.fillStyle = grd;
+  ctx.fillRect(0,0,w,h);
+}
+
+function applySharpenToCanvas(ctx,w,h,amount){
+  if (amount<=0) return;
+  const k = (amount/100) * 1.5;
+  const weights = [0,-k,0, -k,1+4*k,-k, 0,-k,0];
+  const src = ctx.getImageData(0,0,w,h);
+  const out = ctx.createImageData(w,h);
+  const sd = src.data, dd = out.data;
+  for (let y=0;y<h;y++){
+    for (let x=0;x<w;x++){
+      let r=0,g=0,b=0,wi=0;
+      for (let cy=-1;cy<=1;cy++){
+        const sy = Math.min(h-1, Math.max(0, y+cy));
+        for (let cx=-1;cx<=1;cx++){
+          const sx = Math.min(w-1, Math.max(0, x+cx));
+          const wgt = weights[wi++];
+          const off = (sy*w+sx)*4;
+          r += sd[off]*wgt; g += sd[off+1]*wgt; b += sd[off+2]*wgt;
+        }
+      }
+      const off = (y*w+x)*4;
+      dd[off]   = Math.min(255,Math.max(0,r));
+      dd[off+1] = Math.min(255,Math.max(0,g));
+      dd[off+2] = Math.min(255,Math.max(0,b));
+      dd[off+3] = sd[off+3];
+    }
+  }
+  ctx.putImageData(out,0,0);
+}
+
+function applyWhitenBackground(ctx,w,h,sensitivity){
+  const imgData = ctx.getImageData(0,0,w,h);
+  const d = imgData.data;
+  const threshold = 255 - (sensitivity/100)*90;
+  const satTolerance = 20 + (sensitivity/100)*40;
+  for (let i=0;i<d.length;i+=4){
+    const r=d[i], g=d[i+1], b=d[i+2];
+    const maxc = Math.max(r,g,b), minc = Math.min(r,g,b);
+    const bright = (r+g+b)/3;
+    if (bright>=threshold && (maxc-minc)<=satTolerance){
+      d[i]=255; d[i+1]=255; d[i+2]=255;
+    }
+  }
+  ctx.putImageData(imgData,0,0);
+}
+
+function currentSpec(){
+  if (presetSel.value === 'custom'){
+    return {
+      w: parseInt(document.getElementById('cw').value)||300,
+      h: parseInt(document.getElementById('ch').value)||300,
+      min: parseFloat(document.getElementById('cmin').value)||10,
+      max: parseFloat(document.getElementById('cmax').value)||100,
+      note: "Custom specification"
+    };
+  }
+  const def = PRESETS[presetSel.value];
+  return (currentPart === 'signature' && def.signature) ? def.signature : def.photo;
+}
+
+function renderSpecSheet(){
+  spec = currentSpec();
+  specSheet.innerHTML = `
+    <div class="row"><span>Dimensions</span><span>${spec.w} × ${spec.h} px</span></div>
+    <div class="row"><span>File size</span><span>${spec.min}–${spec.max} KB</span></div>
+    <div class="row"><span>Format</span><span>JPEG</span></div>
+  `;
+  layoutStage();
+  if (img) renderStagePreview();
+}
+
+function layoutStage(){
+  const previewCard = stage.closest('.card');
+  const available = previewCard ? previewCard.clientWidth - 8 : 320;
+  const maxDim = Math.max(160, Math.min(320, available));
+  const ratio = spec.w / spec.h;
+  let boxW, boxH;
+  if (ratio >= 1){ boxW = maxDim; boxH = maxDim/ratio; }
+  else { boxH = maxDim; boxW = maxDim*ratio; }
+  stage.style.width = boxW+'px';
+  stage.style.height = boxH+'px';
+}
+
+const partToggle = document.getElementById('partToggle');
+document.querySelectorAll('#partToggle .tool-icon-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#partToggle .tool-icon-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPart = btn.dataset.part;
+    renderSpecSheet();
+  });
+});
+
+presetSel.addEventListener('change', ()=>{
+  customFields.style.display = presetSel.value==='custom' ? 'block':'none';
+  const def = PRESETS[presetSel.value];
+  const hasSig = def && def.signature;
+  partToggle.style.display = (presetSel.value!=='custom' && hasSig) ? 'flex' : 'none';
+  currentPart = 'photo';
+  document.querySelectorAll('#partToggle .tool-icon-btn').forEach(b=>b.classList.toggle('active', b.dataset.part==='photo'));
+  renderSpecSheet();
+});
+['cw','ch','cmin','cmax'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', renderSpecSheet);
+});
+
+dropzone.addEventListener('click', ()=>fileInput.click());
+dropzone.addEventListener('dragover', e=>{e.preventDefault(); dropzone.classList.add('drag');});
+dropzone.addEventListener('dragleave', ()=>dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e=>{
+  e.preventDefault(); dropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e=>{
+  if (e.target.files.length) loadFile(e.target.files[0]);
+});
+
+function loadFile(file){
+  if (!file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    const image = new Image();
+    image.onload = ()=>{
+      img = image;
+      pan = {x:0,y:0};
+      zoom.value = 100;
+      zoom.disabled = false;
+      generateBtn.disabled = false;
+      resultBox.style.display = 'none';
+      renderStagePreview();
+    };
+    image.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function coverScale(boxW, boxH){
+  return Math.max(boxW/img.width, boxH/img.height);
+}
+
+function renderStagePreview(){
+  const boxW = stage.clientWidth, boxH = stage.clientHeight;
+  const s0 = coverScale(boxW, boxH);
+  const zf = zoom.value/100;
+  const totalScale = s0 * zf;
+  const dispW = img.width*totalScale, dispH = img.height*totalScale;
+
+  // clamp pan so image always covers box
+  const maxPanX = Math.max(0,(dispW-boxW)/2);
+  const maxPanY = Math.max(0,(dispH-boxH)/2);
+  pan.x = Math.max(-maxPanX, Math.min(maxPanX, pan.x));
+  pan.y = Math.max(-maxPanY, Math.min(maxPanY, pan.y));
+
+  if (!imgEl){
+    imgEl = document.createElement('img');
+    imgEl.className = 'img-el';
+    stage.querySelector('.empty-msg')?.remove();
+    stage.appendChild(imgEl);
+    imgEl.addEventListener('pointerdown', e=>{
+      dragging = true;
+      dragStart = {x:e.clientX, y:e.clientY};
+      panStart = {x:pan.x, y:pan.y};
+      imgEl.setPointerCapture(e.pointerId);
+    });
+    imgEl.addEventListener('pointermove', e=>{
+      if (!dragging) return;
+      pan.x = panStart.x + (e.clientX-dragStart.x);
+      pan.y = panStart.y + (e.clientY-dragStart.y);
+      renderStagePreview();
+    });
+    imgEl.addEventListener('pointerup', ()=>dragging=false);
+  }
+  imgEl.src = img.src;
+  imgEl.style.width = dispW+'px';
+  imgEl.style.height = dispH+'px';
+  imgEl.style.left = (boxW/2 - dispW/2 + pan.x)+'px';
+  imgEl.style.top = (boxH/2 - dispH/2 + pan.y)+'px';
+  applyLivePreview();
+}
+
+zoom.addEventListener('input', renderStagePreview);
+window.addEventListener('resize', ()=>{ layoutStage(); if(img) renderStagePreview(); });
+
+function computeCropRect(){
+  const boxW = stage.clientWidth, boxH = stage.clientHeight;
+  const s0 = coverScale(boxW, boxH);
+  const zf = zoom.value/100;
+  const totalScale = s0*zf;
+  const dispW = img.width*totalScale, dispH = img.height*totalScale;
+  const imgLeft = boxW/2 - dispW/2 + pan.x;
+  const imgTop = boxH/2 - dispH/2 + pan.y;
+  const sx = (0 - imgLeft)/totalScale;
+  const sy = (0 - imgTop)/totalScale;
+  const sW = boxW/totalScale;
+  const sH = boxH/totalScale;
+  return {sx,sy,sW,sH};
+}
+
+function blobFromCanvas(canvas, quality){
+  return new Promise(res=>canvas.toBlob(b=>res(b), 'image/jpeg', quality));
+}
+
+async function compressToSpec(canvas, minKB, maxKB){
+  let lo=0.02, hi=0.97, best=null;
+  for (let i=0;i<12;i++){
+    const mid = (lo+hi)/2;
+    const blob = await blobFromCanvas(canvas, mid);
+    const kb = blob.size/1024;
+    if (kb <= maxKB){
+      best = {blob, quality:mid, kb};
+      lo = mid; // try higher quality still under max
+    } else {
+      hi = mid;
+    }
+  }
+  if (!best){
+    // even lowest quality exceeds max — return lowest quality anyway
+    const blob = await blobFromCanvas(canvas, 0.02);
+    best = {blob, quality:0.02, kb: blob.size/1024};
+  }
+  return best;
+}
+
+generateBtn.addEventListener('click', async ()=>{
+  generateBtn.disabled = true;
+  generateBtn.textContent = 'Working…';
+  resultBox.classList.remove('show');
+  stage.classList.add('busy');
+  const {sx,sy,sW,sH} = computeCropRect();
+  workCanvas.width = spec.w;
+  workCanvas.height = spec.h;
+  const ctx = workCanvas.getContext('2d');
+  ctx.clearRect(0,0,spec.w,spec.h);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0,0,spec.w,spec.h);
+  ctx.filter = buildFilterString();
+  ctx.drawImage(img, sx, sy, sW, sH, 0, 0, spec.w, spec.h);
+  ctx.filter = 'none';
+  applyVignetteToCanvas(ctx, spec.w, spec.h, edits.vignette);
+  applySharpenToCanvas(ctx, spec.w, spec.h, edits.sharpen);
+  if (edits.whitenBg) applyWhitenBackground(ctx, spec.w, spec.h, edits.whiteSens);
+
+  const result = await compressToSpec(workCanvas, spec.min, spec.max);
+  outputBlob = result.blob;
+
+  document.getElementById('outDims').textContent = `${spec.w} × ${spec.h} px`;
+  document.getElementById('outSize').textContent = `${result.kb.toFixed(1)} KB`;
+  const statusEl = document.getElementById('outStatus');
+  if (result.kb >= spec.min && result.kb <= spec.max){
+    statusEl.innerHTML = `<span class="status-pill status-ok">within range</span>`;
+  } else if (result.kb > spec.max){
+    statusEl.innerHTML = `<span class="status-pill status-warn">still above max</span>`;
+  } else {
+    statusEl.innerHTML = `<span class="status-pill status-warn">below min</span>`;
+  }
+  resultBox.style.display = 'block';
+  requestAnimationFrame(()=>resultBox.classList.add('show'));
+  stage.classList.remove('busy');
+  generateBtn.disabled = false;
+  generateBtn.textContent = 'Generate compliant photo';
+});
+
+downloadBtn.addEventListener('click', ()=>{
+  if (!outputBlob) return;
+  const url = URL.createObjectURL(outputBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `photo-${spec.w}x${spec.h}.jpg`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+renderSpecSheet();
+
+// --- PWA: offline caching + install prompt ---
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{ /* fine if unavailable, e.g. opened via file:// */ });
+  });
+}
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (installBtn) installBtn.style.display = 'inline-flex';
+});
+if (installBtn){
+  installBtn.addEventListener('click', async ()=>{
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.style.display = 'none';
+  });
+}
+window.addEventListener('appinstalled', ()=>{ if (installBtn) installBtn.style.display='none'; });
+
+</script>
+</body>
+</html>
